@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark YouTube Video Generator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=&family=Playfair+Display&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark sticky-top bg-dark flex-md-paint" style="background-color: #1a1a2e;">
+        <a classnavbar-brand fw-bold" href="#" style="color: #e94560;">
+            <i class="fas fa-film me-2"></i> DarkTube Generator
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarnav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarnav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#">Gerar Vídeo</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#features">Recursos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#formats">Formatos</a>
+                </li>
+            </ul>
+            <div class="dropdown">
+                <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user me-2"></i> Configurações
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end" aria-labelledby="dropdownUser2">
+                    <li><a class="dropdown-item" href="#config">Configurações</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" id="logout-link">Sair</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main container mt-4>
+        <!-- Hero Section -->
+        <section class="mb-5">
+            <div class="row g-0">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="p-4 p-md-5 bg-dark rounded-3">
+                        <h2 class="fw-bold">Gerador de Vídeos para <span style="color: #e94560;">Canais Dark</span></h2>
+                        <p class="lead">Crie vídeos automatizados para YouTube, TikTok, Instagram Reels e Facebook com estilo cinematográfico e atmosfera misteriosa.</p>
+                        <div class="mt-4">
+                            <button class="btn btn-outline-light btn-lg me-2" onclick="showTour()">Tour Rápido</button>
+                            <button class="btn btn-light btn-lg" onclick="newProject()">Novo Projeto</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-4 p-md-5 bg-black rounded-3">
+                        <h3 class="fw-bold mb-3">📊 Estatísticas Rápidas</h3>
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="h5 text-warning">0</div>
+                                <div class="small">Vídeos hoje</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h5 text-warning">0</div>
+                                <div class="small">Inscrições geradas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Project Form Section -->
+        <section id="project-form" class="mb-5">
+            <div class="card bg-black rounded-3 border-secondary">
+                <div class="card-header bg-dark border-secondary">
+                    <h4 class="card-title mb-0">🎬 Novo Projeto de Vídeo</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form id="projectForm" novalidate>
+                        <!-- Tópico -->
+                        <div class="mb-3">
+                            <label for="videoTopic" class="form-label">📝 Tópico do Vídeo</label>
+                            <input type="text" class="form-control" id="videoTopic" placeholder="Ex: mistério da bermuda triangle" required>
+                            <div class="form-text">Digite o tema do seu vídeo dark channel</div>
+                        </div>
+
+                        <!-- Nicho -->
+                        <div class="mb-3">
+                            <label for="nicheSelect" class="form-label">🏷️ Nicho</label>
+                            <select class="form-select" id="nicheSelect" required>
+                                <option value="true_crime">True Crime</option>
+                                <option value="horror">Horror</option>
+                                <option value="mystery">Mystery</option>
+                                <option value="conspiracy">Conspiracy</option>
+                                <option value="paranormal">Paranormal</option>
+                            </select>
+                        </div>
+
+                        <!-- Estilo Visual -->
+                        <div class="mb-3">
+                            <label for="visualStyle" class="form-label">🎨 Estilo Visual</label>
+                            <select class="form-select" id="visualStyle" required>
+                                <option value="cinematic">Cinematic</option>
+                                <option value="noir">Noir</option>
+                                <option value="gothic">Gothic</option>
+                                <option value="atmospheric">Atmospheric</option>
+                            </select>
+                            <small class="text-muted">Define a paleta de cores e iluminação do vídeo</small>
+                        </div>
+
+                        <!-- Duração -->
+                        <div class="mb-3">
+                            <label for="videoDuration" class="form-label">⏱️ Duração do Vídeo (minutos)</label>
+                            <input type="number" class="form-control" id="videoDuration" value="8" min="1" max="30" required>
+                            <div class="form-text">Recomendado: 8-15 minutos para vídeos completos</div>
+                        </div>
+
+                        <!-- Idioma da Narração -->
+                        <div class="mb-3">
+                            <label for="languageSelect" class="form-label">🌐 Idioma da Narração</label>
+                            <select class="form-select" id="languageSelect" required>
+                                <option value="pt">Português</option>
+                                <option value="en">English</option>
+                                <option value="es">Español</option>
+                                <option value="fr">Français</option>
+                            </select>
+                        </div>
+
+                        <!-- Tipo de Formato -->
+                        <div class="mb-3">
+                            <label for="formatSelect" class="form-label">📱 Formato de Saída</label>
+                            <select class="form-select" id="formatSelect" required>
+                                <option value="youtube-shorts">YouTube Shorts (9:16)</option>
+                                <option value="tiktok">TikTok (9:16)</option>
+                                <option value="reels">Instagram Reels (9:16)</option>
+                                <option value="youtube-horizontal">YouTube Horizontal (16:9)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100" style="background: linear-gradient(135deg, #e94560, #2a0a3e);">
+                            <i class="fas fa-play me-2"></i> Gerar Vídeo Completo
+                        </button>
+                    </form>
+                </div>
+            </card>
+        </section>
+
+        <!-- Preview Section -->
+        <section id="preview-section" class="mb-5">
+            <div class="card bg-black rounded-3 border-secondary">
+                <div class="card-header bg-dark border-secondary">
+                    <h4 class="card-title mb-0">👀 Pré-visualização do Roteiro</h4>
+                </div>
+                <div class="card-body p-4" id="scriptPreview">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Clique em "Gerar Vídeo Completo" acima para ver o roteiro gerado
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="mb-5">
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-text-width" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Gerador de Roteiro</h5>
+                        <p class="card-text">Cria roteiros estruturados com introdução, desenvolvimento e conclusão otimizados para canais dark do YouTube.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-language" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Multi-idioma</h5>
+                        <p class="card-text">Suporte a português, inglês, espanhol e francês para narração e legendas em diversos idiomas.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-palette" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Estilos Visuais</h5>
+                        <p class="card-text">Quatro estilos distintos (Cinematic, Noir, Gothic, Atmospheric) com paletas de cores próprias e linguagem emocional.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-timeline" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Controle de Duração</h5>
+                        <p class="card-text">Defina o tempo exato do vídeo de 1 a 30 minutos, ajustando automaticamente o número de cenas e a profundidade do roteiro.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-video" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Formatos Multiplataforma</h5>
+                        <p class="card-text">Gere vídeos nos formatos YouTube Shorts, TikTok e Instagram Reels (9:16) ou horizontal (16:9) para YouTube tradicional.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-globe" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Narração Multi-idioma</h5>
+                        <p class="card-text">Vozes em múltiplos idiomas com entonação adequada para cada estilo visual e nicho selecionado.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card bg-black rounded-3 p-4 border-secondary">
+                        <div class="feature-icon mb-3">
+                            <i class="fas fa-tags" style="color: #e94560;"></i>
+                        </div>
+                        <h5 class="card-title">Metadados SEO</h5>
+                        <p class="card-text">Títulos, descrições e tags otimizados para cada plataforma e nicho, aumentando o descobribilidade dos seus vídeos.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer bg-dark text-white">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
+                    <h5 class="mb-3">DarkTube Generator</h5>
+                    <p>Gerador automatizado de vídeos para canais dark no YouTube, TikTok, Reels e Shorts.</p>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white-50">Termos de Serviço</a></li>
+                        <li><a href="#" class="text-white-50">Política de Privacidade</a></li>
+                        <li><a href="#" class="text-white-50">Contato</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <small>© 2024 DarkTube Generator. Todos os direitos reservados.</small>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

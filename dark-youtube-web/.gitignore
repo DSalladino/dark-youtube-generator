@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+static/css/*.css
+static/js/*.js
+*.db
+*.pickle
