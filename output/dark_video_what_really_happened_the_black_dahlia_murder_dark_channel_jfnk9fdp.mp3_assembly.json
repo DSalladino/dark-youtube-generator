@@ -1,0 +1,61 @@
+{
+  "video_filename": "output/dark_video_what_really_happened_the_black_dahlia_murder_dark_channel_jfnk9fdp.mp3.mp4",
+  "script_title": "What Really Happened: The Black Dahlia Murder",
+  "script_niche": "The Black Dahlia Murder",
+  "duration_minutes": 6,
+  "audio_file": "C:\\Users\\mathi\\AppData\\Local\\Temp\\dark_channel_jfnk9fdp.mp3",
+  "scene_count": 5,
+  "visual_style": "cinematic",
+  "scenes": [
+    {
+      "scene_index": 0,
+      "description": "Welcome to another exploration of The Black Dahlia Murder. In this video, we'll delve into the darker aspects of this topic that has captured our collective imagination.",
+      "duration_seconds": 3,
+      "visual_prompt": "cinematic dark channel YouTube video scene, cinematic and dramatic, deep_black, low_key, high_contrast, moody lighting, high contrast, atmospheric, 8k resolution, video still",
+      "assets": [
+        "atmospheric_background"
+      ],
+      "status": "generated"
+    },
+    {
+      "scene_index": 1,
+      "description": "Through careful analysis of the available evidence, we can piece together what happened. The key pieces of evidence include fingerprints, witnesses, timelines, and forensic data.",
+      "duration_seconds": 4,
+      "visual_prompt": "cinematic dark channel YouTube video scene, cinematic and dramatic, deep_black, low_key, high_contrast, moody lighting, high contrast, atmospheric, 8k resolution, video still",
+      "assets": [
+        "atmospheric_background"
+      ],
+      "status": "generated"
+    },
+    {
+      "scene_index": 2,
+      "description": "Building a chronological understanding helps us grasp the sequence of events and their significance.",
+      "duration_seconds": 5,
+      "visual_prompt": "cinematic dark channel YouTube video scene, cinematic and dramatic, deep_black, low_key, high_contrast, moody lighting, high contrast, atmospheric, 8k resolution, video still",
+      "assets": [
+        "atmospheric_background"
+      ],
+      "status": "generated"
+    },
+    {
+      "scene_index": 3,
+      "description": "Throughout the investigation, certain individuals or factors emerged as particularly noteworthy.",
+      "duration_seconds": 3,
+      "visual_prompt": "cinematic dark channel YouTube video scene, cinematic and dramatic, deep_black, low_key, high_contrast, moody lighting, high contrast, atmospheric, 8k resolution, video still",
+      "assets": [
+        "atmospheric_background"
+      ],
+      "status": "generated"
+    },
+    {
+      "scene_index": 4,
+      "description": "While many questions remain unanswered, the patterns we've identified offer us a clearer picture of what transpired.",
+      "duration_seconds": 4,
+      "visual_prompt": "cinematic dark channel YouTube video scene, cinematic and dramatic, deep_black, low_key, high_contrast, moody lighting, high contrast, atmospheric, 8k resolution, video still",
+      "assets": [
+        "atmospheric_background"
+      ],
+      "status": "generated"
+    }
+  ]
+}

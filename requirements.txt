@@ -1,0 +1,25 @@
+# Core dependencies
+openai>=1.0.0  # for AI generation
+python-dotenv>=1.0.0  # for environment variables
+
+# Video/Audio processing
+moviepy>=1.0.0  # video editing
+opencv-python>=4.0.0  # image processing
+numpy>=1.0.0  # numerical operations
+
+# Text-to-Speech
+gTTS>=2.3.0  # Google Text-to-Speech
+elevenlabs>=0.5.0  # ElevenLabs TTS (optional)
+
+# Image generation
+diffusers>=0.20.0  # stable diffusion
+torch>=2.0.0  # for AI image generation
+
+# Thumbnail/metadata
+Pillow>=10.0.0  # image manipulation
+httptools>=0.5.0  # URL handling
+
+# Utilities
+rich>=13.0.0  # beautiful CLI output
+click>=8.0.0  # CLI framework
+json>=2.0.0  # JSON handling
