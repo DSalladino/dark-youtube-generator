@@ -24,7 +24,7 @@ CORS(app)
 
 SYSTEM_CONFIG = {
     "nome": "DarkTube Pro",
-    "versao": "4.0.0",
+    "versao": "4.2.0",
     "tagline": "Maquina Profissional de Geracao de Videos para Redes Sociais",
     "modo": "Hibrido Local + Free Tier",
     "suporte_llm": ["ollama", "groq", "openrouter", "gemini"],
@@ -310,6 +310,7 @@ def gerar_audio():
         texto = data.get('texto', '')
         voz = data.get('voz', 'Antonio')
         idioma = data.get('idioma', 'pt-BR')
+        tom = data.get('tom', 'dramatico')
 
         if not texto:
             return jsonify({"sucesso": False, "erro": "Texto e obrigatorio"}), 400
@@ -321,7 +322,7 @@ def gerar_audio():
             tmp_path = tmp_file.name
             tmp_file.close()
             import json
-            metadata = {"texto": texto[:80] + ("..." if len(texto) > 80 else ""), "voz": voz, "idioma": idioma, "provider": "edge-tts-mock", "generated": True}
+            metadata = {"texto": texto[:80] + ("..." if len(texto) > 80 else ""), "voz": voz, "idioma": idioma, "tom": tom, "provider": "edge-tts-mock", "generated": True}
             with open(tmp_path + ".meta", "w") as f:
                 json.dump(metadata, f, indent=2)
         except Exception:
@@ -890,7 +891,7 @@ def send_static(path):
 if __name__ == '__main__':
     print("""
     ============================================================
-    DarkTube Pro v4.0.0
+    DarkTube Pro v4.2.0
     Maquina Profissional de Geracao de Videos
     Modo: Hibrido Local + Free Tier
     LLM: Ollama / Groq / OpenRouter / Gemini
