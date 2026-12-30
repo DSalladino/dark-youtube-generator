@@ -32,8 +32,17 @@ SYSTEM_CONFIG = {
     "suporte_imagens": ["pollinations", "stable-diffusion", "dalle"],
     "suporte_busca": ["unsplash", "pexels", "pixabay"],
     "formatos_suportados": ["shorts", "reels", "tiktok", "youtube-horizontal", "square"],
-    "idiomas_suportados": 10
+    "idiomas_suportados": 11,
 }
+
+# ==================== IN-MEMORY STORES ====================
+PROJECTS = {}
+GENERATED_VIDEOS = {}
+UPLOADED_FILES = {}
+
+# In-memory job store for pipeline tracking
+JOBS = {}  # job_id -> status
+PIPELINE_STAGES = ["script", "audio", "images", "cuts", "video", "export"]
 
 # ==================== NICHES & SUBJECTS ====================
 NICHES = [
@@ -748,7 +757,14 @@ def get_languages_api():
 
 @app.route('/api/estado', methods=['GET'])
 def get_estado():
-    return jsonify({"sucesso": True, "sistema": SYSTEM_CONFIG["nome"], "versao": SYSTEM_CONFIG["versao"], "modo": SYSTEM_CONFIG["modo"], "projetos_ativos": len(PROJECTS), "videos_gerados": len(GENERATED_VIDEOS), "arquivos_enviados": len(UPLOADED_FILES), "renderizando": 0})
+    # Contar jobs ativos
+    ativos = sum(1 for j in JOBS.values() if j.get("status") in ["processando", "upload_concluido"])
+    return jsonify({"sucesso": True, "sistema": SYSTEM_CONFIG["nome"], "versao": SYSTEM_CONFIG["versao"], "modo": SYSTEM_CONFIG["modo"], "projetos_ativos": len(PROJECTS), "videos_gerados": len(GENERATED_VIDEOS), "arquivos_enviados": len(UPLOADED_FILES), "jobs_ativos": ativos, "renderizando": 0})
+
+@app.route('/api/obter-job/<job_id>', methods=['GET'])
+def obter_status_job(job_id):
+    job = {"status": JOBS.get(job_id, {}).get("status", "nao_encontrado"), "progresso": JOBS.get(job_id, {}).get("progresso", 0), "etapa": JOBS.get(job_id, {}).get("etapa", 0)}
+    return jsonify({"sucesso": True, "job": job})
 
 @app.route('/static/<path:path>')
 def send_static(path):
