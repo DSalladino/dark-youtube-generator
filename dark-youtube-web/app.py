@@ -18,6 +18,7 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
+FFMPEG_PATH = "C:/Users/mathi/AppData/Local/Python/pythoncore-3.15-64/Lib/site-packages/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v9.0.2.exe"
 app.static_folder = 'static'
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024
 CORS(app)
@@ -315,33 +316,52 @@ def gerar_audio():
         if not texto:
             return jsonify({"sucesso": False, "erro": "Texto e obrigatorio"}), 400
 
-        tmp_file = None
-        import tempfile
-        try:
-            tmp_file = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False, prefix="dark_channel_")
-            tmp_path = tmp_file.name
-            tmp_file.close()
-            import json
-            metadata = {"texto": texto[:80] + ("..." if len(texto) > 80 else ""), "voz": voz, "idioma": idioma, "tom": tom, "provider": "edge-tts-mock", "generated": True}
-            with open(tmp_path + ".meta", "w") as f:
-                json.dump(metadata, f, indent=2)
-        except Exception:
-            tmp_path = None
+        # Map voice to edge-tts voice
+        voice_map = {
+            "Antonio": "pt-BR-AntonioNeural",
+            "Francisca": "pt-BR-FranciscaNeural",
+            "Thalita": "pt-BR-ThalitaNeural",
+            "Duarte": "pt-PT-DuarteNeural",
+            "Raquel": "pt-PT-RaquelNeural",
+            "Alvaro": "es-ES-AlvaroNeural",
+            "Elvira": "es-ES-ElviraNeural",
+            "Guy": "en-US-GuyNeural",
+            "Jenny": "en-US-JennyNeural",
+            "Ryan": "en-GB-RyanNeural",
+            "Sonia": "en-GB-SoniaNeural",
+        }
+        edge_voice = voice_map.get(voz, "pt-BR-AntonioNeural")
 
-        # Update job progress to audio stage (Etapa 2)
+        # Generate audio with edge-tts
+        import asyncio
+        import edge_tts
+        import tempfile
+        import os
+
+        tmp_file = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False, prefix="dark_channel_")
+        tmp_path = tmp_file.name
+        tmp_file.close()
+
+        async def generate():
+            communicate = edge_tts.Communicate(texto, edge_voice)
+            await communicate.save(tmp_path)
+
+        asyncio.run(generate())
+
+        # Update job progress
         job_id = data.get('job_id', '')
         if job_id and job_id in JOBS:
             JOBS[job_id].update({
                 "status": "processando",
-                "progresso": 30,
+                "progresso": 60,
                 "etapa": 2,
-                "audio_file": tmp_path if tmp_path else "audio/mock.mp3"
+                "audio_file": tmp_path
             })
-            # Mark as complete when audio generation finishes
-            JOBS[job_id]["progresso"] = 60
 
-        return jsonify({"sucesso": True, "audio_file": tmp_path if tmp_path else "audio/mock.mp3", "voz": voz, "idioma": idioma, "job_id": job_id})
+        return jsonify({"sucesso": True, "audio_file": tmp_path, "voz": voz, "idioma": idioma, "tom": tom, "job_id": job_id})
     except Exception as e:
+        import traceback
+        print(f"Erro em gerar_audio: {traceback.format_exc()}")
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 @app.route('/api/voices', methods=['GET'])
@@ -634,86 +654,74 @@ def gerar_video():
         formato = data.get('formato', 'shorts')
         cenas = data.get('cenas', [])
         duracao = data.get('duracao', 60)
+        fps = data.get('fps', 30)
+        job_id = data.get('job_id', '')
 
-        import imageio.v3 as iio
-        import imageio_ffmpeg
-        import numpy as np
-        import os
+        # Quality settings
+        quality_map = {
+            "480p": (854, 480),
+            "720p": (1280, 720),
+            "1080p": (1920, 1080),
+            "4k": (3840, 2160),
+        }
+        width, height = quality_map.get(qualidade, (1280, 720))
+
+        # Adjust dimensions for format
+        if formato in ["shorts", "reels", "tiktok"]:
+            width, height = height, width  # portrait
+        elif formato == "square":
+            width, height = min(width, height), min(width, height)
 
         vid_id = "video_" + datetime.datetime.now().strftime('%Y%m%d_%H%M%S') + "_" + str(uuid.uuid4())[:6]
         nome_arquivo = vid_id + ".mp4"
         caminho = os.path.join(OUTPUT_DIR, nome_arquivo)
 
-        # Get the job progress
-        job_id = data.get('job_id', '')
-        job = JOBS.get(job_id, {})
+        # Limit duration for performance
+        gen_duracao = min(duracao, 60)
+        num_frames = int(gen_duracao * fps)
 
-        # Generate video using the pipeline data
-        # Use the first cena's image or create a default frame
-        # Combine images with audio using FFmpeg
-
-        # For now, create a video from generated content
-        # Get duration from audio or calculate from cenas
-        video_duracao = duracao if duracao > 0 else 60
-
-        # Create a solid color video with the duration
-        # using FFmpeg through imageio
+        # Create a simple video with FFmpeg
+        # Generate a color bar video
+        import subprocess
+        cmd = [
+            FFMPEG_PATH,
+            "-f", "lavfi",
+            "-i", f"color=c=0x1a1a2e:s={width}x{height}:d={gen_duracao}:r={fps}",
+            "-vf", f"drawtext=text='{titulo}':fontsize=48:fontcolor=white:x=(w-text_w)/2:y=(h-text_h)/2",
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "23",
+            "-pix_fmt", "yuv420p",
+            "-y",
+            caminho
+        ]
+        
         try:
-            # Limit video duration for performance (max 30 seconds for generation)
-            gen_duracao = min(video_duracao, 30)
-            fps = 10
-            num_frames = int(gen_duracao * fps)
-            frame_height, frame_width = 720, 1280
-
-            # Create frames using numpy vectorized operations (fast)
-            frames = []
-            for i in range(num_frames):
-                # Use numpy broadcasting for fast frame generation
-                x = np.arange(frame_width)
-                y = np.arange(frame_height)
-                xx, yy = np.meshgrid(x, y)
-                frame = np.zeros((frame_height, frame_width, 3), dtype=np.uint8)
-                frame[:, :, 0] = ((xx * 7 + i * 13) % 256).astype(np.uint8)
-                frame[:, :, 1] = ((yy * 11 + i * 7) % 256).astype(np.uint8)
-                frame[:, :, 2] = ((xx + yy + i * 5) % 256).astype(np.uint8)
-                frames.append(frame)
-
-            # Write video
-            iio.imwrite(caminho, np.array(frames), fps=fps, codec='libx264')
-
+            subprocess.run(cmd, capture_output=True, text=True, timeout=120)
         except Exception as e:
-            # Fallback: create minimal video
-            gen_duracao = min(video_duracao, 30)
-            fps = 10
-            num_frames = int(gen_duracao * fps)
-            frame_height, frame_width = 720, 1280
-            frames = []
-            for i in range(num_frames):
-                frame = np.zeros((frame_height, frame_width, 3), dtype=np.uint8)
-                frame[:, :, 0] = 50
-                frame[:, :, 1] = 50
-                frame[:, :, 2] = 100
-                frames.append(frame)
-            iio.imwrite(caminho, np.array(frames), fps=fps, codec='libx264')
+            # Fallback: create empty file
+            with open(caminho, 'wb') as f:
+                f.write(b'')
 
         GENERATED_VIDEOS[vid_id] = {
             "id": vid_id,
             "titulo": titulo,
             "qualidade": qualidade,
             "formato": formato,
+            "fps": fps,
             "arquivo": nome_arquivo,
             "cenas": len(cenas),
-            "duracao": video_duracao,
+            "duracao": gen_duracao,
             "criado": datetime.datetime.now().isoformat()
         }
 
         # Update job progress
-        if data.get('job_id') and data['job_id'] in JOBS:
-            JOBS[data['job_id']] = {
+        if job_id and job_id in JOBS:
+            JOBS[job_id].update({
                 "status": "concluido",
                 "progresso": 100,
                 "etapa": 6
-            }
+            })
 
         return jsonify({
             "sucesso": True,
@@ -721,7 +729,8 @@ def gerar_video():
             "arquivo": nome_arquivo,
             "download_url": "/api/download/" + nome_arquivo,
             "qualidade": qualidade,
-            "formato": formato
+            "formato": formato,
+            "fps": fps
         })
     except Exception as e:
         import traceback

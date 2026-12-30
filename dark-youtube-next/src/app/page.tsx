@@ -76,6 +76,7 @@ export default function Home() {
   const [idioma, setIdioma] = useState('pt-BR');
   const [formato, setFormato] = useState('shorts');
   const [qualidade, setQualidade] = useState('1080p');
+  const [fps, setFps] = useState(30);
   const [voz, setVoz] = useState('Antonio');
   const [tom, setTom] = useState('dramatico');
 
@@ -185,6 +186,7 @@ export default function Home() {
           cenas: rotData.roteiro.blocos,
           duracao: duracao * 60,
           job_id: jobId,
+          fps: fps,
         }),
       });
       const vidData = await vidRes.json();
@@ -198,7 +200,7 @@ export default function Home() {
     } finally {
       setGerando(false);
     }
-  }, [tema, niche, estilo, duracao, idioma, formato, qualidade, voz, tom, updateProgress]);
+  }, [tema, niche, estilo, duracao, idioma, formato, qualidade, fps, voz, tom, updateProgress]);
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-red-950/20 text-white">
@@ -276,6 +278,13 @@ export default function Home() {
                     <label className="block text-sm font-medium text-gray-300 mb-1">Qualidade</label>
                     <select value={qualidade} onChange={(e) => setQualidade(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
                       {QUALIDADES.map((q) => <option key={q.value} value={q.value}>{q.label}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-1">FPS</label>
+                    <select value={fps} onChange={(e) => setFps(parseInt(e.target.value))} className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg">
+                      <option value={30}>30 FPS</option>
+                      <option value={60}>60 FPS</option>
                     </select>
                   </div>
                 </div>
