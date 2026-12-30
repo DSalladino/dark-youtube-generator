@@ -659,62 +659,42 @@ def gerar_video():
         # Create a solid color video with the duration
         # using FFmpeg through imageio
         try:
-            # Try to use existing audio if available
-            audio_file = None
-            for jid, j in JOBS.items():
-                if j.get("status") == "concluido" and j.get("audio_file"):
-                    audio_file = j["audio_file"]
-                    break
+            # Limit video duration for performance (max 30 seconds for generation)
+            gen_duracao = min(video_duracao, 30)
+            fps = 10
+            num_frames = int(gen_duracao * fps)
+            frame_height, frame_width = 720, 1280
 
-            if audio_file and os.path.exists(audio_file):
-                # Use the generated audio with generated images
-                # Create frames based on the cenas data
-                frame_height, frame_width = 720, 1280  # Standard video size
-                num_frames = int(video_duracao * 30)  # 30 fps
+            # Create frames using numpy vectorized operations (fast)
+            frames = []
+            for i in range(num_frames):
+                # Use numpy broadcasting for fast frame generation
+                x = np.arange(frame_width)
+                y = np.arange(frame_height)
+                xx, yy = np.meshgrid(x, y)
+                frame = np.zeros((frame_height, frame_width, 3), dtype=np.uint8)
+                frame[:, :, 0] = ((xx * 7 + i * 13) % 256).astype(np.uint8)
+                frame[:, :, 1] = ((yy * 11 + i * 7) % 256).astype(np.uint8)
+                frame[:, :, 2] = ((xx + yy + i * 5) % 256).astype(np.uint8)
+                frames.append(frame)
 
-                # Create frames (solid color with text info)
-                frames = []
-                for i in range(num_frames):
-                    frame = np.zeros((frame_height, frame_width, 3), dtype=np.uint8)
-                    # Add some visual interest based on cena info
-                    cena_info = cenas[i % len(cenas)] if cenas else {"texto": "Dark Story"}
-                    cv2_putText_text = (cena_info.get("texto", "")[:30] if cena_info else "Dark Story")
-                    # Since cv2 may not be available, we'll use a simple color gradient
-                    for y in range(frame_height):
-                        for x in range(frame_width):
-                            frame[y, x] = ((x * 7 + i * 13) % 256, (y * 11 + i * 7) % 256, (x + y + i * 5) % 256)
-                    frames.append(frame)
-
-                # Write video with audio using imageio
-                iio.imwrite(caminho, frames, fps=30, codec='libx264')
-
-                # If we have audio, try to mux it (simplified - just create video)
-                # In full implementation, would use FFmpeg to merge audio+video
-            else:
-                # Create video without audio for now
-                frame_height, frame_width = 720, 1280
-                num_frames = int(video_duracao * 30)
-                frames = []
-                for i in range(num_frames):
-                    frame = np.zeros((frame_height, frame_width, 3), dtype=np.uint8)
-                    for y in range(frame_height):
-                        for x in range(frame_width):
-                            frame[y, x] = ((x * 7 + i * 13) % 256, (y * 11 + i * 7) % 256, (x + y + i * 5) % 256)
-                    frames.append(frame)
-                iio.imwrite(caminho, frames, fps=30, codec='libx264')
+            # Write video
+            iio.imwrite(caminho, np.array(frames), fps=fps, codec='libx264')
 
         except Exception as e:
             # Fallback: create minimal video
+            gen_duracao = min(video_duracao, 30)
+            fps = 10
+            num_frames = int(gen_duracao * fps)
             frame_height, frame_width = 720, 1280
-            num_frames = int(video_duracao * 30)
             frames = []
             for i in range(num_frames):
                 frame = np.zeros((frame_height, frame_width, 3), dtype=np.uint8)
-                for y in range(frame_height):
-                    for x in range(frame_width):
-                        frame[y, x] = (50, 50, 100)
+                frame[:, :, 0] = 50
+                frame[:, :, 1] = 50
+                frame[:, :, 2] = 100
                 frames.append(frame)
-            iio.imwrite(caminho, frames, fps=30, codec='libx264')
+            iio.imwrite(caminho, np.array(frames), fps=fps, codec='libx264')
 
         GENERATED_VIDEOS[vid_id] = {
             "id": vid_id,
